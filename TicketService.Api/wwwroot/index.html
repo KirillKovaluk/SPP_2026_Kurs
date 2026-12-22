@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Helpdesk — Сервис заявок</title>
+  <style>
+    :root {
+      --bg: #3a3f3d;
+      --surface: #464d4a;
+      --surface-soft: #333836;
+      --header-bg: #262b29;
+      --text: #eef2f0;
+      --text-muted: #b5c0bb;
+      --border: #5d6863;
+      --accent: #35966c;
+      --accent-hover: #297a57;
+      --accent-soft: #254839;
+      --danger: #c93b3b;
+      --danger-hover: #a82e2e;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .navbar {
+      background: var(--header-bg);
+      color: #ffffff;
+      padding: 16px 24px;
+      border-bottom: 3px solid var(--accent);
+    }
+
+    .navbar-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+    }
+
+    .brand a {
+      color: #8fd1b5;
+      text-decoration: none;
+      font-size: 13px;
+    }
+
+    .brand a:hover { text-decoration: underline; }
+
+    .auth-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 6px 10px;
+      border-radius: 8px;
+    }
+
+    .auth-box input {
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+
+    h2 {
+      margin: 0 0 14px 0;
+      font-size: 17px;
+      font-weight: 600;
+      color: #e4ece8;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+    }
+
+    input, textarea, select, button {
+      font: inherit;
+      font-size: 14px;
+      padding: 8px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      transition: all 0.15s ease;
+    }
+
+    input, textarea, select {
+      background: var(--surface-soft);
+      color: var(--text);
+    }
+
+    input::placeholder, textarea::placeholder {
+      color: #96a39d;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(53, 150, 108, 0.22);
+    }
+
+    button {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    button:hover { background: var(--accent-hover); }
+
+    button.secondary {
+      background: #555e5a;
+      color: var(--text);
+    }
+
+    button.secondary:hover { background: #646e6a; }
+
+    button.danger {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    button.danger:hover { background: var(--danger-hover); }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: #8ce0ba;
+    }
+
+    .badge.neutral {
+      background: #555e5a;
+      color: var(--text);
+    }
+
+    .badge.admin {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .ticket-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .ticket-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .ticket-meta {
+      color: var(--text-muted);
+      font-size: 13px;
+      margin-top: 8px;
+    }
+
+    .comments {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: 8px;
+      margin-top: 12px;
+      font-size: 14px;
+    }
+
+    .comment-item {
+      padding: 4px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .comment-item:last-of-type { border-bottom: none; }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    .stat-row:last-child { border-bottom: none; }
+
+    .muted {
+      color: var(--text-muted);
+      font-size: 13px;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 760px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="navbar-inner">
+      <div class="brand">
+        <h1>Helpdesk — Сервис заявок</h1>
+        <a href="/swagger" target="_blank">Документация API (Swagger)</a>
+      </div>
+      <div id="authPanel" class="auth-box"></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="grid">
+      <section class="card">
+        <h2>Новая заявка</h2>
+        <form id="createForm" style="display:flex; flex-direction:column; gap:10px;">
+          <input id="title" placeholder="Тема заявки" required />
+          <textarea id="description" rows="3" placeholder="Описание проблемы" required></textarea>
+          <div class="row" style="margin-top:0;">
+            <select id="priority">
+              <option value="Low">Low</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="High">High</option>
+              <option value="Critical">Critical</option>
+            </select>
+            <input id="category" placeholder="Категория (bug, access...)" style="flex:1;" />
+          </div>
+          <div class="row" style="margin-top:0;">
+            <input id="authorName" placeholder="Имя автора" value="Иван Петров" required style="flex:1;" />
+            <input id="authorEmail" placeholder="Email" value="ivan@example.com" style="flex:1;" />
+          </div>
+          <input id="tags" placeholder="Теги через запятую (login, 500)" />
+          <button type="submit">Создать заявку</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Статистика (MongoDB Aggregation)</h2>
+        <div id="statsBox">Загрузка...</div>
+        <div class="row" style="margin-top:14px;">
+          <button class="secondary" onclick="loadAll()">Обновить данные</button>
+        </div>
+      </section>
+    </div>
+
+    <h2>Список заявок</h2>
+    <div id="ticketsList"></div>
+  </main>
+
+  <script>
+    const API = '/api/tickets';
+    const TOKEN_KEY = 'admin_token';
+
+    function getToken() {
+      return localStorage.getItem(TOKEN_KEY);
+    }
+
+    function renderAuthPanel() {
+      const panel = document.getElementById('authPanel');
+      const token = getToken();
+
+      if (token) {
+        panel.innerHTML = `
+          <span class="badge admin">Admin</span>
+          <button class="secondary" style="padding:5px 10px; font-size:13px;" onclick="logoutAdmin()">Выйти</button>
+        `;
+      } else {
+        panel.innerHTML = `
+          <input id="loginUser" placeholder="Логин" style="width:105px;" />
+          <input id="loginPass" type="password" placeholder="Пароль" style="width:105px;" />
+          <button style="padding:6px 12px; font-size:13px;" onclick="loginAdmin()">Войти</button>
+        `;
+      }
+    }
+
+    async function loginAdmin() {
+      const username = document.getElementById('loginUser').value;
+      const password = document.getElementById('loginPass').value;
+
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        alert(err.message || 'Неверный логин или пароль');
+        return;
+      }
+
+      const data = await res.json();
+      localStorage.setItem(TOKEN_KEY, data.token);
+      renderAuthPanel();
+      await loadTickets();
+    }
+
+    async function logoutAdmin() {
+      const token = getToken();
+      await fetch('/api/auth/logout', {
+        method: 'POST',
+        headers: token ? { 'X-Admin-Token': token } : {}
+      });
+      localStorage.removeItem(TOKEN_KEY);
+      renderAuthPanel();
+      await loadTickets();
+    }
+
+    async function loadStats() {
+      const res = await fetch(`${API}/stats`);
+      const data = await res.json();
+      const formatMap = (obj) => Object.entries(obj || {}).map(([k, v]) => `${k}: ${v}`).join(', ') || '—';
+
+      document.getElementById('statsBox').innerHTML = `
+        <div class="stat-row"><span>Всего заявок</span><b>${data.totalTickets}</b></div>
+        <div class="stat-row"><span>По статусам</span><b>${formatMap(data.byStatus)}</b></div>
+        <div class="stat-row"><span>По приоритетам</span><b>${formatMap(data.byPriority)}</b></div>
+        <div class="stat-row"><span>Среднее решение (мин)</span><b>${data.averageResolutionMinutes ?? 'нет решённых'}</b></div>
+      `;
+    }
+
+    async function loadTickets() {
+      const res = await fetch(API);
+      const tickets = await res.json();
+      const container = document.getElementById('ticketsList');
+      const isAdmin = Boolean(getToken());
+
+      if (!tickets.length) {
+        container.innerHTML = '<div class="card">Заявок пока нет. Создайте первую выше.</div>';
+        return;
+      }
+
+      container.innerHTML = tickets.map(t => `
+        <div class="card">
+          <div class="ticket-header">
+            <span class="ticket-title">${t.title}</span>
+            <div style="display:flex; gap:6px;">
+              <span class="badge">${t.status}</span>
+              <span class="badge neutral">${t.priority}</span>
+            </div>
+          </div>
+          <p style="margin:6px 0;">${t.description}</p>
+          <div class="ticket-meta">
+            Автор: <b>${t.author?.name}</b> · Категория: ${t.category} · Теги: ${(t.tags || []).join(', ') || 'нет'}
+          </div>
+          <div class="row">
+            <select id="status-${t.id}">
+              <option value="New" ${t.status === 'New' ? 'selected' : ''}>New</option>
+              <option value="InProgress" ${t.status === 'InProgress' ? 'selected' : ''}>InProgress</option>
+              <option value="Resolved" ${t.status === 'Resolved' ? 'selected' : ''}>Resolved</option>
+              <option value="Closed" ${t.status === 'Closed' ? 'selected' : ''}>Closed</option>
+            </select>
+            <button class="secondary" onclick="changeStatus('${t.id}')">Сменить статус</button>
+            <button class="danger" onclick="deleteTicket('${t.id}')">Удалить</button>
+          </div>
+          <div class="comments">
+            <b>Комментарии (${(t.comments || []).length})</b>
+            ${(t.comments || []).map(c => `<div class="comment-item"><b>${c.author}:</b> ${c.text}</div>`).join('')}
+            ${isAdmin ? `
+              <div class="row">
+                <input id="comment-${t.id}" placeholder="Комментарий от Admin..." style="flex:1;" />
+                <button onclick="addComment('${t.id}')">Добавить</button>
+              </div>
+            ` : `<div class="muted">Войдите как администратор в верхней панели, чтобы оставлять комментарии.</div>`}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function loadAll() {
+      await Promise.all([loadTickets(), loadStats()]);
+    }
+
+    document.getElementById('createForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const tagsRaw = document.getElementById('tags').value;
+      const body = {
+        title: document.getElementById('title').value,
+        description: document.getElementById('description').value,
+        priority: document.getElementById('priority').value,
+        category: document.getElementById('category').value,
+        author: {
+          userId: 'u_' + Math.floor(1000 + Math.random() * 9000),
+          name: document.getElementById('authorName').value,
+          email: document.getElementById('authorEmail').value
+        },
+        tags: tagsRaw ? tagsRaw.split(',').map(s => s.trim()).filter(Boolean) : []
+      };
+
+      await fetch(API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+
+      e.target.reset();
+      await loadAll();
+    });
+
+    async function changeStatus(id) {
+      const status = document.getElementById(`status-${id}`).value;
+      const res = await fetch(`${API}/${id}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status, changedBy: 'operator_1' })
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        alert(err.message || 'Ошибка смены статуса');
+      }
+      await loadAll();
+    }
+
+    async function addComment(id) {
+      const input = document.getElementById(`comment-${id}`);
+      const token = getToken();
+      if (!input || !input.value.trim() || !token) return;
+
+      const res = await fetch(`${API}/${id}/comments`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Admin-Token': token
+        },
+        body: JSON.stringify({ author: 'Admin', text: input.value })
+      });
+
+      if (res.status === 401) {
+        alert('Сессия истекла, войдите заново');
+        localStorage.removeItem(TOKEN_KEY);
+        renderAuthPanel();
+        await loadTickets();
+        return;
+      }
+
+      await loadAll();
+    }
+
+    async function deleteTicket(id) {
+      await fetch(`${API}/${id}`, { method: 'DELETE' });
+      await loadAll();
+    }
+
+    renderAuthPanel();
+    loadAll();
+  </script>
+</body>
+</html>
